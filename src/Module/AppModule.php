@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 namespace MyVendor\Swoole\Module;
 
 use BEAR\Package\PackageModule;
@@ -10,10 +13,15 @@ class AppModule extends AbstractModule
     /**
      * {@inheritdoc}
      */
-    protected function configure()
+    protected function configure(): void
     {
         $appDir = dirname(__DIR__, 2);
-        (new Loader($appDir . '/.env'))->parse()->toEnv();
-        $this->install(new PackageModule);
+        $envFile = $appDir . '/.env';
+        if (file_exists($envFile)) {
+            /** @var Loader $loader */
+            $loader = (new Loader($envFile))->parse();
+            $loader->toEnv();
+        }
+        $this->install(new PackageModule());
     }
 }

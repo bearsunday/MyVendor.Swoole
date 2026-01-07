@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use BEAR\Package\Bootstrap;
 use BEAR\Resource\ResourceObject;
 
@@ -13,7 +15,7 @@ try {
     /* @var ResourceObject $page */
     $page->transfer($app->responder, $_SERVER);
     exit(0);
-} catch (\Exception $e) {
+} catch (\Throwable $e) {
     $app->error->handle($e, $request)->transfer();
     exit(1);
 }

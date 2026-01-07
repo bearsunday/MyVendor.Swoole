@@ -1,0 +1,9 @@
+parameters:
+    phpVersion: 80500
+    level: max
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - var
+        - vendor

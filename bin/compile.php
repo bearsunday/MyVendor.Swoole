@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use BEAR\Package\Compiler;
 
 require dirname(__DIR__) . '/vendor/autoload.php';

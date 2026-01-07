@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use BEAR\Package\Bootstrap;
 use BEAR\Resource\ResourceObject;
 use BEAR\Sunday\Extension\Router\RouterMatch;
@@ -7,11 +9,12 @@ use BEAR\Sunday\Extension\Transfer\TransferInterface;
 use BEAR\Sunday\Provide\Error\VndError;
 use Swoole\Http\Request;
 use Swoole\Http\Response;
+use Swoole\Http\Server;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 $app = (new Bootstrap)->getApp('MyVendor\Swoole', 'prod-swoole-app');
-$http = new swoole_http_server("127.0.0.1", 8080);
+$http = new Server('127.0.0.1', 8080);
 $http->on("start", function ($server) {
     echo "Swoole http server is started at http://127.0.0.1:8080\n";
 });
@@ -22,14 +25,11 @@ $http->on("request", function (Request $request, Response $response) use ($app) 
     $path = 'page://self'. $request->server['request_uri'];
     $responder = new class($response) implements TransferInterface
     {
-        private $response;
-
-        public function __construct(Response $response)
+        public function __construct(private Response $response)
         {
-            $this->response = $response;
         }
 
-        public function __invoke(ResourceObject $ro, array $server)
+        public function __invoke(ResourceObject $ro, array $server): void
         {
             $ro->toString();
             foreach ($ro->headers as $key => $value) {
@@ -43,7 +43,7 @@ $http->on("request", function (Request $request, Response $response) use ($app) 
         /** @var $page ResourceObject */
         $page = $app->resource->{$method}->uri($path)($query);
         $page->transfer($responder, $_SERVER);
-    } catch (\Exception $e) {
+    } catch (\Throwable $e) {
         echo $e; // on server screen, not to client
         $match = new RouterMatch;
         [$match->method, $match->path, $match->query] = [$method, $path, $query];

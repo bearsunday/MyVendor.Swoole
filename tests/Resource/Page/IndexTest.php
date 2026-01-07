@@ -1,28 +1,32 @@
 <?php
+
+declare(strict_types=1);
+
 namespace MyVendor\Swoole\Resource\Page;
 
-use BEAR\Package\AppInjector;
+use BEAR\Package\Injector;
 use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
 use PHPUnit\Framework\TestCase;
 
 class IndexTest extends TestCase
 {
-    /**
-     * @var ResourceInterface
-     */
-    private $resource;
+    private const APP_DIR = __DIR__ . '/../../..';
 
-    protected function setUp()
+    private ResourceInterface $resource;
+
+    protected function setUp(): void
     {
-        $this->resource = (new AppInjector('MyVendor\Swoole', 'app'))->getInstance(ResourceInterface::class);
+        $injector = Injector::getInstance('MyVendor\Swoole', 'app', self::APP_DIR);
+        $this->resource = $injector->getInstance(ResourceInterface::class);
     }
 
-    public function testOnGet()
+    public function testOnGet(): void
     {
         $ro = $this->resource->uri('page://self/index')(['name' => 'BEAR.Sunday']);
-        /* @var ResourceObject $ro  */
+        $this->assertInstanceOf(ResourceObject::class, $ro);
         $this->assertSame(200, $ro->code);
+        $this->assertIsArray($ro->body);
         $this->assertSame('Hello BEAR.Sunday', $ro->body['greeting']);
     }
 }
